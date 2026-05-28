@@ -162,6 +162,7 @@
 <nav class="tab-nav">
   <button class="tab-btn active" data-tab="tab-exec">📋 Executive Summary</button>
   <button class="tab-btn" data-tab="tab-gbp">📍 GBP Performance</button>
+  <button class="tab-btn" data-tab="tab-gsc">🔎 Search Console</button>
   <button class="tab-btn" data-tab="tab-ga4">📊 GA4 Analytics</button>
   <button class="tab-btn" data-tab="tab-onpage">🔍 On-Page SEO</button>
   <button class="tab-btn" data-tab="tab-content">📝 Content Calendar</button>
@@ -455,7 +456,177 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════
-     TAB 3: GA4 ANALYTICS
+     TAB 3: SEARCH CONSOLE
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-gsc" class="tab-pane">
+
+  <div class="alert alert-success">
+    <strong>Live GSC Data:</strong> Google Search Console — solaceplumbingandair.com · Oct 2025 – May 2026. Data pulled via Search Console API. Total: 318 organic clicks · 495,836 impressions across all tracked queries.
+  </div>
+
+  <div class="section-title"><span class="icon">📊</span> Overall Search Performance Snapshot</div>
+  <div class="kpi-grid">
+    <div class="kpi-card brand"><div class="kpi-val">318</div><div class="kpi-label">Total Organic Clicks</div><div class="kpi-sub">Oct 2025 – May 2026</div></div>
+    <div class="kpi-card brand"><div class="kpi-val">495K</div><div class="kpi-label">Total Impressions</div><div class="kpi-sub">Massive visibility opportunity</div></div>
+    <div class="kpi-card warn"><div class="kpi-val">0.06%</div><div class="kpi-label">Average CTR</div><div class="kpi-sub">Industry avg: 2–4% — critical gap</div></div>
+    <div class="kpi-card warn"><div class="kpi-val">27.1</div><div class="kpi-label">Avg Position (US)</div><div class="kpi-sub">Page 3 — room to climb</div></div>
+    <div class="kpi-card bad"><div class="kpi-val">6,088</div><div class="kpi-label">"Plumber near me" Impressions</div><div class="kpi-sub">Pos 11.3 — just off page 1</div></div>
+    <div class="kpi-card good"><div class="kpi-val">4.9</div><div class="kpi-label">"HVAC Contractor RC" Position</div><div class="kpi-sub">768 impressions — closest to page 1</div></div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📅</span> Monthly Performance Trend — Oct 2025 to Apr 2026</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg Position</th><th>Trend</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Oct 2025</strong></td><td>38</td><td>55,545</td><td>0.07%</td><td>23.0</td><td>Baseline month</td></tr>
+        <tr><td><strong>Nov 2025</strong></td><td>50</td><td>62,146</td><td>0.08%</td><td>25.5</td><td><span class="pill pill-green">↑ Clicks +32%</span></td></tr>
+        <tr><td><strong>Dec 2025</strong></td><td>53</td><td>72,140</td><td>0.07%</td><td>31.3</td><td>Impressions growing; position dipped</td></tr>
+        <tr><td><strong>Jan 2026</strong></td><td>45</td><td>69,274</td><td>0.06%</td><td>33.0</td><td><span class="pill pill-orange">Position worst month (33.0)</span></td></tr>
+        <tr><td><strong>Feb 2026</strong></td><td>54</td><td>63,441</td><td>0.09%</td><td>29.9</td><td><span class="pill pill-green">↑ Best CTR so far (0.09%)</span></td></tr>
+        <tr><td><strong>Mar 2026</strong></td><td>54</td><td>72,278</td><td>0.08%</td><td>25.6</td><td><span class="pill pill-green">↑ Position improving; tied best clicks</span></td></tr>
+        <tr style="background:#fff8e1"><td><strong>Apr 2026</strong></td><td><span style="color:#e74c3c;font-weight:700">24</span></td><td>30,479</td><td>0.08%</td><td>22.9</td><td><span class="pill pill-red">⚠ Clicks dropped 56% — new site migration impact</span></td></tr>
+        <tr style="background:#f0fff4"><td><strong>May 2026</strong></td><td colspan="4"><em>Partial month — new site launched May 11. May data in GA4 tab.</em></td><td><span class="pill pill-green">New site live — tracking resetting</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-wrap">
+      <h3>Monthly Clicks &amp; Impressions Trend</h3>
+      <div class="chart-inner"><canvas id="gscTrendChart"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>Average Position by Month</h3>
+      <div class="chart-inner"><canvas id="gscPositionChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🔑</span> Top Keywords — All Time (Oct 2025 – May 2026)</div>
+  <div class="alert alert-warn">
+    <strong>CTR Problem:</strong> "Plumber near me" has 6,088 impressions but only 3 clicks (0.05% CTR). "Plumber Rancho Cucamonga" has 2,407 impressions and only 3 clicks (0.12%). The impressions are there — the title tags and meta descriptions need to be more compelling to win the click.
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Keyword</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg Position</th><th>Type</th><th>Opportunity</th></tr></thead>
+      <tbody>
+        <tr style="background:#e8f5e9"><td><strong>solace plumbing heating and air</strong></td><td><strong>104</strong></td><td>1,305</td><td><span class="pill pill-green">7.97%</span></td><td>6.9</td><td><span class="pill pill-blue">Brand</span></td><td>Strong brand recognition — protect with review generation</td></tr>
+        <tr style="background:#e8f5e9"><td><strong>solace plumbing</strong></td><td>32</td><td>450</td><td><span class="pill pill-green">7.11%</span></td><td>10.2</td><td><span class="pill pill-blue">Brand</span></td><td>People are searching the brand by name — great signal</td></tr>
+        <tr style="background:#e8f5e9"><td><strong>solace heating and air</strong></td><td>9</td><td>516</td><td>1.74%</td><td>11.0</td><td><span class="pill pill-blue">Brand</span></td><td>Low CTR for brand — update title tags to match query</td></tr>
+        <tr><td><strong>plumbers near me</strong></td><td>5</td><td>1,214</td><td>0.41%</td><td>9.9</td><td><span class="pill pill-green">Non-Brand</span></td><td>Position 9.9 — <strong>on the edge of page 1.</strong> Needs review push to break top 5</td></tr>
+        <tr><td><strong>plumber near me</strong></td><td>3</td><td>6,088</td><td><span class="pill pill-red">0.05%</span></td><td>11.3</td><td><span class="pill pill-green">Non-Brand</span></td><td>Highest volume non-brand query. 6K impressions, 3 clicks — fix meta description urgently</td></tr>
+        <tr><td><strong>plumber rancho cucamonga</strong></td><td>3</td><td>2,407</td><td>0.12%</td><td>16.6</td><td><span class="pill pill-green">Non-Brand</span></td><td>Core geo-keyword — 2,400+ impressions. Needs top 10 push via reviews + content</td></tr>
+        <tr><td><strong>hvac contractor rancho cucamonga</strong></td><td>1</td><td>768</td><td>0.13%</td><td><strong style="color:#27ae60">4.9</strong></td><td><span class="pill pill-green">Non-Brand</span></td><td><span class="pill pill-green">⭐ Position 4.9 — best non-brand rank.</span> Optimize title tag to push to top 3</td></tr>
+        <tr><td><strong>ac repair rancho cucamonga</strong></td><td>1</td><td>918</td><td>0.11%</td><td>16.6</td><td><span class="pill pill-green">Non-Brand</span></td><td>Summer high-demand keyword — needs dedicated AC repair page</td></tr>
+        <tr><td><strong>plumber upland ca</strong></td><td>2</td><td>734</td><td>0.27%</td><td>14.9</td><td><span class="pill pill-green">Non-Brand</span></td><td>/upland/ page is working — add more local content to break top 10</td></tr>
+        <tr><td><strong>emergency plumbing near me</strong></td><td>1</td><td>1,979</td><td><span class="pill pill-red">0.05%</span></td><td>15.1</td><td><span class="pill pill-green">Non-Brand</span></td><td>1,979 impressions — high intent. Add 24/7 and "fast response" to title tag</td></tr>
+        <tr><td><strong>hvac contractor</strong></td><td>1</td><td>253</td><td>0.40%</td><td>9.0</td><td><span class="pill pill-green">Non-Brand</span></td><td>Position 9 — near page 1. Optimize /hvac/ meta description</td></tr>
+        <tr><td><strong>emergency hvac repair rancho cucamonga</strong></td><td>1</td><td>207</td><td>0.48%</td><td>23.3</td><td><span class="pill pill-green">Non-Brand</span></td><td>Emergency HVAC page needed — high intent, low ranking</td></tr>
+        <tr><td><strong>corona water heater repair</strong></td><td>2</td><td>173</td><td>1.16%</td><td>34.9</td><td><span class="pill pill-green">Non-Brand</span></td><td>Corona page exists — add water heater repair section</td></tr>
+        <tr><td><strong>air conditioning services</strong></td><td>1</td><td>358</td><td>0.28%</td><td>11.6</td><td><span class="pill pill-green">Non-Brand</span></td><td>Position 11.6 — just off page 1. Optimize /hvac/air-conditioning-services/ page</td></tr>
+        <tr><td><strong>plumber 91730</strong></td><td>3</td><td>29</td><td><span class="pill pill-green">10.34%</span></td><td>11.8</td><td><span class="pill pill-green">Non-Brand</span></td><td>ZIP code search — high intent, good CTR. Add 91730 to more page content</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📄</span> Top Pages by Organic Clicks</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Page</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg Position</th><th>Insight</th></tr></thead>
+      <tbody>
+        <tr style="background:#f0fff4"><td><strong>Homepage (/)</strong></td><td><strong>158</strong></td><td>39,206</td><td>0.40%</td><td>19.5</td><td><span class="pill pill-green">Top traffic page</span> — but 0.40% CTR at position 19.5 means huge room to climb</td></tr>
+        <tr><td>/upland/ (GBP UTM)</td><td>70</td><td>22,616</td><td>0.31%</td><td>7.1</td><td><span class="pill pill-green">Best position (7.1)</span> — Upland GBP driving strong clicks via UTM tracking</td></tr>
+        <tr><td>/ (GBP UTM)</td><td>50</td><td>20,758</td><td>0.24%</td><td>6.9</td><td>GBP-driven homepage visits — listing is working, needs optimization to grow</td></tr>
+        <tr><td>/rancho-cucamonga/ (GBP UTM)</td><td>28</td><td>6,856</td><td>0.41%</td><td>4.7</td><td><span class="pill pill-green">Best CTR and near-page-1 position</span> — priority page to optimize further</td></tr>
+        <tr><td>/contact/</td><td>21</td><td>3,966</td><td>0.53%</td><td>17.8</td><td>High-intent visitors finding contact page in search — good signal</td></tr>
+        <tr><td>/blog/causes-of-gurgling-drains/</td><td>7</td><td>3,576</td><td>0.20%</td><td>11.9</td><td><span class="pill pill-green">Blog working</span> — 3,576 impressions for a single article. Publish more like this</td></tr>
+        <tr><td>/blog/tankless-water-heater-location/</td><td>6</td><td>1,910</td><td>0.31%</td><td>32.2</td><td>Good impressions — needs better title tag to improve CTR</td></tr>
+        <tr><td>/corona/</td><td>4</td><td>13,948</td><td><span class="pill pill-red">0.03%</span></td><td>55.9</td><td>13,948 impressions but barely ranking (pos 55) — needs significant on-page work</td></tr>
+        <tr><td>/eastvale/air-conditioning-repair/</td><td>4</td><td>13,604</td><td><span class="pill pill-red">0.03%</span></td><td>35.6</td><td>High impressions — AC repair angle for Eastvale, needs content depth</td></tr>
+        <tr><td>/fontana/</td><td>4</td><td>13,098</td><td><span class="pill pill-red">0.03%</span></td><td>36.7</td><td>Fontana page has massive impression potential — optimize urgently</td></tr>
+        <tr><td>/ontario/</td><td>3</td><td>10,823</td><td><span class="pill pill-red">0.03%</span></td><td>35.2</td><td>Ontario = largest nearby city — 10K+ impressions. Build this page out fully</td></tr>
+        <tr><td>/plumbing/water-heater-repair/</td><td>3</td><td>14,753</td><td><span class="pill pill-red">0.02%</span></td><td>29.9</td><td>14,753 impressions — <strong>highest impression count of any service page</strong>. Optimize title/meta</td></tr>
+        <tr><td>/rancho-cucamonga/ (organic)</td><td>3</td><td>15,412</td><td><span class="pill pill-red">0.02%</span></td><td>22.7</td><td>15K impressions on core city page with only 3 clicks — massive CTR opportunity</td></tr>
+        <tr><td>/plumbing/tankless-water-heaters/</td><td>3</td><td>12,389</td><td><span class="pill pill-red">0.02%</span></td><td>50.3</td><td>12K impressions but position 50 — needs content expansion to rank higher</td></tr>
+        <tr><td>/plumbing/sump-pump-repair/</td><td>3</td><td>11,973</td><td><span class="pill pill-red">0.03%</span></td><td>39.4</td><td>Nearly 12K impressions — add FAQ schema and local content to push to page 2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🌍</span> Traffic by Country &amp; Device</div>
+  <div class="two-col">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Country</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr style="background:#f0fff4"><td><strong>USA 🇺🇸</strong></td><td><strong>310</strong></td><td>481,361</td><td>0.06%</td><td>Real customers — filter focus</td></tr>
+          <tr style="background:#fff8e1"><td>Philippines 🇵🇭</td><td>36</td><td>1,259</td><td>2.86%</td><td><span class="pill pill-orange">Likely agency/staff traffic</span></td></tr>
+          <tr style="background:#fff8e1"><td>India 🇮🇳</td><td>28</td><td>1,921</td><td>1.46%</td><td><span class="pill pill-orange">Likely agency/staff traffic</span></td></tr>
+          <tr><td>Pakistan 🇵🇰</td><td>8</td><td>393</td><td>2.04%</td><td>Monitor for bot traffic</td></tr>
+          <tr><td>Other</td><td>6</td><td>902</td><td>—</td><td>Minimal — ignore</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th>Clicks</th><th>Impressions</th><th>CTR</th><th>Avg Position</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Desktop</strong></td><td>232</td><td>291,897</td><td>0.08%</td><td>27.8</td></tr>
+          <tr><td><strong>Mobile</strong></td><td>155</td><td>203,094</td><td>0.08%</td><td>26.3</td></tr>
+          <tr><td><strong>Tablet</strong></td><td>2</td><td>845</td><td>0.24%</td><td>21.2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">💡</span> Key GSC Insights &amp; Actions</div>
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>🚨 CTR Crisis — 495K Impressions, 318 Clicks (0.06%)</h4>
+      <p>The site is getting seen but not clicked. Industry average CTR for local service businesses at position 10–20 is 1–3%. Solace is getting 0.06%. Fix: rewrite title tags and meta descriptions for every high-impression page to include: city name, urgency words ("Same-Day", "24/7"), and a value proposition ("Licensed &amp; Insured · Free Estimates").</p>
+    </div>
+    <div class="insight-box">
+      <h4>⭐ "HVAC Contractor RC" at Position 4.9 — Capitalize Now</h4>
+      <p>"hvac contractor rancho cucamonga" is ranking at position 4.9 with 768 impressions and only 1 click. This keyword is one strong title tag away from breaking the top 3. Update the /hvac/ page title to: "HVAC Contractor in Rancho Cucamonga, CA | Licensed Heating &amp; AC Experts | Solace". Target: top 3 within 60 days.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📰 Blog Is Working — Publish More</h4>
+      <p>The "gurgling drains" blog post has 3,576 impressions and 7 clicks at position 11.9. The tankless water heater location post has 1,910 impressions. The blog exists and Google is indexing it. Publishing 2 posts/month targeting question-based searches ("how much does AC repair cost", "signs your water heater is failing") will compound impressions month over month.</p>
+    </div>
+    <div class="insight-box">
+      <h4>🏙️ City Pages Have Massive Hidden Potential</h4>
+      <p>Corona (13,948 impr), Fontana (13,098), Ontario (10,823) — these city pages already exist and are generating impressions but ranking at positions 35–55. They're not thin pages, they're under-optimized pages. Adding 500+ words of localized content, FAQ schema, and internal links to service pages will push them to page 2 within 60 days.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📉 April 2026: 56% Click Drop — Website Migration</h4>
+      <p>April clicks fell from 54 to 24 — a 56% drop. This coincides with the new website being built and prepared for launch. During site migrations, Google temporarily re-evaluates rankings which can cause short-term ranking drops. The recovery is expected as the new site gets indexed, and the May website launch should reset the baseline.</p>
+    </div>
+    <div class="insight-box">
+      <h4>🌍 Clean Up International Traffic</h4>
+      <p>Philippines (36 clicks) and India (28 clicks) account for 20% of all clicks. This is almost certainly agency and offshore staff traffic being counted in GSC. While GSC doesn't offer IP filtering, set up GA4 to exclude these sessions so performance reporting reflects only real US customer traffic. True US CTR is likely slightly higher than reported.</p>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🎯</span> Quick Win Opportunities — Ranked by Impact</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Keyword / Page</th><th>Current Position</th><th>Impressions</th><th>Action</th><th>Expected Outcome</th><th>Timeline</th></tr></thead>
+      <tbody>
+        <tr><td><strong>hvac contractor rancho cucamonga</strong></td><td><span class="pill pill-green">4.9</span></td><td>768</td><td>Optimize /hvac/ title tag — add "24/7", city name, license number</td><td>Top 3 → 5–10× more clicks</td><td>2 weeks</td></tr>
+        <tr><td><strong>plumbers near me</strong></td><td>9.9</td><td>1,214</td><td>Build reviews to push from page 2 edge to top 5</td><td>Break page 1 — 3–5× clicks</td><td>60 days</td></tr>
+        <tr><td><strong>plumber near me</strong></td><td>11.3</td><td>6,088</td><td>Rewrite homepage meta description with urgency + city</td><td>CTR from 0.05% → 1% = 60 more clicks/month</td><td>2 weeks</td></tr>
+        <tr><td><strong>/water-heater-repair/</strong></td><td>29.9</td><td>14,753</td><td>Expand page content; add FAQ schema; internal links</td><td>Push from page 3 to page 2</td><td>30 days</td></tr>
+        <tr><td><strong>/rancho-cucamonga/</strong></td><td>22.7</td><td>15,412</td><td>Add 1,000+ words of localized content; add reviews section</td><td>Highest-impression page — each position gained = major click lift</td><td>30 days</td></tr>
+        <tr><td><strong>/corona/</strong></td><td>55.9</td><td>13,948</td><td>Add 800+ words; add service sections; FAQ schema</td><td>From page 6 to page 3–4</td><td>45 days</td></tr>
+        <tr><td><strong>air conditioning services</strong></td><td>11.6</td><td>358</td><td>Optimize /hvac/air-conditioning-services/ title + meta</td><td>Break top 10 before summer</td><td>2 weeks</td></tr>
+        <tr><td><strong>emergency plumbing near me</strong></td><td>15.1</td><td>1,979</td><td>Add "24/7 Emergency" to emergency page title + H1</td><td>Higher CTR + ranking for high-intent query</td><td>1 week</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 4 (WAS 3): GA4 ANALYTICS
 ═══════════════════════════════════════════════════════════════ -->
 <div id="tab-ga4" class="tab-pane">
 
@@ -948,6 +1119,64 @@
 </div>
 
 <script>
+// GSC Monthly Trend Chart
+new Chart(document.getElementById('gscTrendChart'), {
+  type: 'line',
+  data: {
+    labels: ['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026'],
+    datasets: [
+      {
+        label: 'Clicks',
+        data: [38, 50, 53, 45, 54, 54, 24],
+        borderColor: '#0a7fa5', backgroundColor: 'rgba(10,127,165,0.12)',
+        borderWidth: 2.5, pointRadius: 5, tension: 0.35, fill: true, yAxisID: 'yClicks'
+      },
+      {
+        label: 'Impressions (÷100)',
+        data: [555, 621, 721, 693, 634, 723, 305],
+        borderColor: '#f5820a', backgroundColor: 'rgba(245,130,10,0.06)',
+        borderWidth: 2, pointRadius: 4, tension: 0.35, fill: false, yAxisID: 'yImpr',
+        borderDash: [4,3]
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 14 } }, tooltip: { mode: 'index', intersect: false } },
+    scales: {
+      yClicks: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: '#f0f0f0' }, title: { display: true, text: 'Clicks' } },
+      yImpr: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Impressions ÷100' } },
+      x: { grid: { color: '#f0f0f0' } }
+    }
+  }
+});
+
+// GSC Position Chart
+new Chart(document.getElementById('gscPositionChart'), {
+  type: 'line',
+  data: {
+    labels: ['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026'],
+    datasets: [{
+      label: 'Avg Position',
+      data: [23.0, 25.5, 31.3, 33.0, 29.9, 25.6, 22.9],
+      borderColor: '#27ae60', backgroundColor: 'rgba(39,174,96,0.1)',
+      borderWidth: 2.5, pointRadius: 5, tension: 0.35, fill: true
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { usePointStyle: true } } },
+    scales: {
+      y: {
+        reverse: true, beginAtZero: false, min: 15, max: 40,
+        grid: { color: '#f0f0f0' },
+        title: { display: true, text: 'Position (lower = better)' }
+      },
+      x: { grid: { color: '#f0f0f0' } }
+    }
+  }
+});
+
 // GBP Calls & Clicks Chart
 new Chart(document.getElementById('gbpCallsChart'), {
   type: 'line',
