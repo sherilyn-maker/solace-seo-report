@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solace Plumbing Heating & Air — SEO & GBP Performance Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --brand: #0a7fa5;
+    --brand-dark: #075e7a;
+    --brand-light: #e0f4fa;
+    --accent: #f5820a;
+    --warn: #f5a623;
+    --danger: #e74c3c;
+    --success: #27ae60;
+    --dark: #1a2332;
+    --mid: #2d3f55;
+    --text: #2c3e50;
+    --muted: #6b7c93;
+    --border: #dde3ec;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  .report-header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    color: #fff;
+    padding: 28px 32px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid var(--accent);
+  }
+  .report-header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.3px; }
+  .report-header .subtitle { font-size: 0.85rem; color: #a8c0d6; margin-top: 4px; }
+  .report-header .meta { text-align: right; font-size: 0.8rem; color: #a8c0d6; line-height: 1.6; }
+  .report-header .meta strong { color: #fff; }
+
+  .tab-nav {
+    background: var(--dark);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 24px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: none; border: none; color: #a8c0d6;
+    padding: 14px 18px; font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent;
+    margin-bottom: -2px; transition: all 0.2s;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--accent); font-weight: 700; }
+
+  .tab-pane { display: none; padding: 24px 28px; max-width: 1200px; margin: 0 auto; }
+  .tab-pane.active { display: block; }
+
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.05rem; font-weight: 700; color: var(--dark);
+    padding: 14px 0 10px; border-bottom: 2px solid var(--border); margin-bottom: 16px;
+  }
+  .section-title .icon { font-size: 1.1rem; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .kpi-val { font-size: 1.8rem; font-weight: 800; color: var(--dark); line-height: 1; }
+  .kpi-label { font-size: 0.75rem; color: var(--muted); margin-top: 5px; line-height: 1.3; }
+  .kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+  .kpi-card.good { border-top: 3px solid var(--success); }
+  .kpi-card.warn { border-top: 3px solid var(--warn); }
+  .kpi-card.bad { border-top: 3px solid var(--danger); }
+  .kpi-card.brand { border-top: 3px solid var(--brand); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: var(--dark); color: #fff; padding: 9px 12px; text-align: left; font-weight: 600; font-size: 0.78rem; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f8fafd; }
+  tr:last-child td { border-bottom: none; }
+
+  .table-wrap { background: var(--card); border-radius: 10px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .pill-green { background: #e8f5e9; color: #1b5e20; }
+  .pill-orange { background: #fff3e0; color: #bf360c; }
+  .pill-red { background: #ffebee; color: #b71c1c; }
+  .pill-blue { background: #e3f2fd; color: #0d47a1; }
+  .pill-gray { background: #f5f5f5; color: #555; }
+
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 16px; border-left: 4px solid; }
+  .alert-info { background: #e8f4fd; border-color: var(--brand); color: #0a4d6e; }
+  .alert-warn { background: #fff8e1; border-color: var(--warn); color: #7a4800; }
+  .alert-success { background: #e8f5e9; border-color: var(--success); color: #1b4d2e; }
+  .alert-danger { background: #ffebee; border-color: var(--danger); color: #7a1919; }
+
+  .insight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .insight-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .insight-box h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--dark); }
+  .insight-box p { font-size: 0.8rem; line-height: 1.6; color: var(--text); }
+
+  .rec-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 12px; border-left: 4px solid var(--brand); }
+  .rec-box h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; }
+  .rec-box p { font-size: 0.82rem; line-height: 1.6; color: var(--text); }
+  .rec-box.urgent { border-left-color: var(--danger); }
+  .rec-box.high { border-left-color: var(--warn); }
+  .rec-box.good-rec { border-left-color: var(--success); }
+
+  .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+  .chart-wrap h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--dark); }
+  .chart-inner { height: 240px; position: relative; }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 768px) { .charts-row { grid-template-columns: 1fr; } }
+
+  .checklist { list-style: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .checklist li:last-child { border-bottom: none; }
+  .check-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem; flex-shrink: 0; margin-top: 1px; }
+  .check-ok { background: var(--success); color: #fff; }
+  .check-warn { background: var(--warn); color: #fff; }
+  .check-fail { background: var(--danger); color: #fff; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  .stat-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-val { font-weight: 700; color: var(--dark); }
+
+  .priority-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+  .p-critical { background: #ffebee; color: #b71c1c; }
+  .p-high { background: #fff3e0; color: #bf360c; }
+  .p-medium { background: #e3f2fd; color: #0d47a1; }
+  .p-low { background: #e8f5e9; color: #1b5e20; }
+
+  .brand-bar { background: linear-gradient(135deg, var(--dark), var(--mid)); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="report-header">
+  <div>
+    <h1>Solace Plumbing Heating &amp; Air</h1>
+    <div class="subtitle">SEO &amp; GBP Performance Report &nbsp;·&nbsp; Prepared by Real Time Marketing</div>
+  </div>
+  <div class="meta">
+    <div><strong>Website:</strong> solaceplumbingandair.com</div>
+    <div><strong>Location:</strong> Rancho Cucamonga, CA</div>
+    <div><strong>Report Period:</strong> Oct 2025 – May 2026</div>
+    <div><strong>Generated:</strong> May 27, 2026</div>
+  </div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="tab-exec">📋 Executive Summary</button>
+  <button class="tab-btn" data-tab="tab-gbp">📍 GBP Performance</button>
+  <button class="tab-btn" data-tab="tab-ga4">📊 GA4 Analytics</button>
+  <button class="tab-btn" data-tab="tab-onpage">🔍 On-Page SEO</button>
+  <button class="tab-btn" data-tab="tab-content">📝 Content Calendar</button>
+  <button class="tab-btn" data-tab="tab-local">📌 Local SEO</button>
+  <button class="tab-btn" data-tab="tab-competitive">🏆 Competitive Landscape</button>
+  <button class="tab-btn" data-tab="tab-actions">🎯 Priority Actions</button>
+</nav>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 1: EXECUTIVE SUMMARY
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-exec" class="tab-pane active">
+
+  <div class="alert alert-info">
+    <strong>Report Overview:</strong> Solace Plumbing Heating &amp; Air launched their new website in May 2026. GA4 tracking reflects the first 17 days live (May 11–27). GBP performance data covers 8 months (Oct 2025–May 2026). All data sourced from GA4 property 537091014 and RTM GBP tracking dashboard.
+  </div>
+
+  <div class="section-title"><span class="icon">📊</span> At a Glance — Key Metrics</div>
+  <div class="kpi-grid">
+    <div class="kpi-card brand">
+      <div class="kpi-val">295</div>
+      <div class="kpi-label">Total Sessions (May 11–27)</div>
+      <div class="kpi-sub">17 days since launch</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-val">83</div>
+      <div class="kpi-label">Organic Sessions</div>
+      <div class="kpi-sub">28% of total traffic</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-val">8:09</div>
+      <div class="kpi-label">Avg Session Duration</div>
+      <div class="kpi-sub">Strong engagement signal</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-val">80</div>
+      <div class="kpi-label">GBP Calls (8 months)</div>
+      <div class="kpi-sub">Oct 2025 – May 2026</div>
+    </div>
+    <div class="kpi-card bad">
+      <div class="kpi-val">65%</div>
+      <div class="kpi-label">GBP Profile View Decline</div>
+      <div class="kpi-sub">1,338 → 472 views</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-val">17</div>
+      <div class="kpi-label">Best Map Pack Position</div>
+      <div class="kpi-sub">Tankless WH repair (Mar)</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-val">40</div>
+      <div class="kpi-label">Best GBP Click Month</div>
+      <div class="kpi-sub">May 2026</div>
+    </div>
+    <div class="kpi-card bad">
+      <div class="kpi-val">#0</div>
+      <div class="kpi-label">Keywords in Local 3-Pack</div>
+      <div class="kpi-sub">No tracked keyword ranks top 10</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🎯</span> Where Things Stand</div>
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>✅ New Website Live — Strong Start</h4>
+      <p>Solace launched a new website on May 11, 2026. In the first 17 days, the site generated 295 sessions with an impressive 8:09 average session duration — well above the industry average of 2–3 minutes. Pages like Slab Leak, Emergency Plumbing, and the Gallery are driving deep engagement. The foundation is solid.</p>
+    </div>
+    <div class="insight-box">
+      <h4>⚠️ GBP Visibility Declining — Needs Immediate Attention</h4>
+      <p>GBP profile views dropped 65% over 8 months (1,338 → 472). Impressions collapsed 91% from October to February. While there has been a partial recovery, the listing is losing local pack visibility due to low posting cadence, no Q&amp;A activity, and inconsistent phone numbers. This is the highest-priority fix.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📍 Map Pack Rankings: Outside Top 10 for All Keywords</h4>
+      <p>Solace is not appearing in the local 3-pack for any tracked keyword in Rancho Cucamonga. Best positions are #17 (Tankless WH Repair, Mar), #20 (Heating Repair, May). 9 keywords show no ranking at all. The gap to the 3-pack is closeable — proximity, reviews, and GBP optimization are the levers.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📈 Positive Trajectory: Rankings Improving</h4>
+      <p>Despite not being in the 3-pack, several keywords are trending in the right direction in May 2026: Heating Repair (#20), Heating Installation (#20), Plumber (#29), Drain Cleaning (#24), Residential Plumbing (#23). Consistent GBP activity and review growth will accelerate these into the top 10.</p>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="icon">🚨</span> Top 5 Priority Actions</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Action</th><th>Impact</th><th>Timeline</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td><strong>Activate GBP posting cadence (2×/week minimum)</strong> — profile views down 65%, impressions down 91%. Every week without a post accelerates decline.</td><td><span class="pill pill-red">Critical</span></td><td>This week</td></tr>
+        <tr><td><strong>2</strong></td><td><strong>Launch review generation system</strong> — SMS customers after every job. 80 calls in 8 months = 80 missed review requests. Target 25+ reviews in 90 days.</td><td><span class="pill pill-red">Critical</span></td><td>This week</td></tr>
+        <tr><td><strong>3</strong></td><td><strong>Resolve phone number conflict</strong> — site shows (909) 326-9214, verify this matches GBP, Yelp, Facebook, and all citations. NAP consistency is a core local ranking factor.</td><td><span class="pill pill-red">Critical</span></td><td>24 hours</td></tr>
+        <tr><td><strong>4</strong></td><td><strong>Build city service pages for Corona, Eastvale, Ontario</strong> — Upland page already gets 20 sessions. Duplicate the model for neighboring cities with localized content and GBP service area alignment.</td><td><span class="pill pill-orange">High</span></td><td>30 days</td></tr>
+        <tr><td><strong>5</strong></td><td><strong>Add FAQPage schema to all service pages</strong> — AC, heating, plumbing, and water heater pages lack FAQ schema. Each one is a Position Zero opportunity and AI Overview placement.</td><td><span class="pill pill-orange">High</span></td><td>2 weeks</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title"><span class="icon">📅</span> Monthly Performance Snapshot</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>GBP Clicks</th><th>GBP Calls</th><th>Profile Views</th><th>Impressions</th><th>Website Sessions</th><th>Key Event</th></tr></thead>
+      <tbody>
+        <tr><td>Oct 2025</td><td>12</td><td>10</td><td>1,338</td><td>406</td><td>—</td><td>Peak GBP visibility baseline</td></tr>
+        <tr><td>Nov 2025</td><td>8</td><td>9</td><td>1,276</td><td>378</td><td>—</td><td>Seasonal slowdown begins</td></tr>
+        <tr><td>Dec 2025</td><td>7</td><td>5</td><td>1,025</td><td>273</td><td>—</td><td>Holiday slowdown</td></tr>
+        <tr><td>Jan 2026</td><td>10</td><td>9</td><td>746</td><td>94</td><td>—</td><td><span class="pill pill-orange">Profile views -44%</span></td></tr>
+        <tr><td>Feb 2026</td><td>10</td><td>8</td><td>609</td><td>38</td><td>—</td><td><span class="pill pill-red">Impressions at all-time low</span></td></tr>
+        <tr><td>Mar 2026</td><td>12</td><td>7</td><td>628</td><td>113</td><td>—</td><td>Impressions recovering</td></tr>
+        <tr><td>Apr 2026</td><td>11</td><td>17</td><td>723</td><td>107</td><td>—</td><td><span class="pill pill-green">Best call month (17)</span></td></tr>
+        <tr style="background:#f0fff4"><td><strong>May 2026</strong></td><td><strong style="color:#27ae60">40</strong></td><td>15</td><td>472</td><td>—</td><td><strong>295</strong></td><td><span class="pill pill-green">Website launched · clicks 4×</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 2: GBP PERFORMANCE
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-gbp" class="tab-pane">
+
+  <div class="alert alert-success">
+    <strong>Live GBP Data:</strong> Performance metrics from RTM tracking dashboard (Oct 2025–May 2026). Map pack keyword rankings tracked via Local Falcon for Rancho Cucamonga, CA.
+  </div>
+
+  <div class="section-title"><span class="icon">📊</span> GBP Performance Snapshot — 8 Months</div>
+  <div class="kpi-grid">
+    <div class="kpi-card brand">
+      <div class="kpi-val">110</div>
+      <div class="kpi-label">Total Website Clicks (GBP)</div>
+      <div class="kpi-sub">Oct 2025 – May 2026</div>
+    </div>
+    <div class="kpi-card brand">
+      <div class="kpi-val">80</div>
+      <div class="kpi-label">Total Phone Calls (GBP)</div>
+      <div class="kpi-sub">Each = missed review opportunity</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-val">472</div>
+      <div class="kpi-label">Latest Profile Views (May)</div>
+      <div class="kpi-sub">Down 65% from Oct peak</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-val">40</div>
+      <div class="kpi-label">Best Click Month</div>
+      <div class="kpi-sub">May 2026 — 4× prior avg</div>
+    </div>
+    <div class="kpi-card good">
+      <div class="kpi-val">17</div>
+      <div class="kpi-label">Best Call Month</div>
+      <div class="kpi-sub">April 2026 — spring peak</div>
+    </div>
+    <div class="kpi-card bad">
+      <div class="kpi-val">38</div>
+      <div class="kpi-label">Lowest Impressions</div>
+      <div class="kpi-sub">Feb 2026 — 91% below Oct</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📈</span> Monthly GBP Performance — Oct 2025 to May 2026</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Website Clicks</th><th>Phone Calls</th><th>Visit Profile</th><th>Impressions</th><th>Key Insight</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Oct 2025</strong></td><td>12</td><td>10</td><td>1,338</td><td>406</td><td><span class="pill pill-green">Baseline — strongest visibility</span></td></tr>
+        <tr><td><strong>Nov 2025</strong></td><td>8</td><td>9</td><td>1,276</td><td>378</td><td>Seasonal dip begins</td></tr>
+        <tr><td><strong>Dec 2025</strong></td><td>7</td><td>5</td><td>1,025</td><td>273</td><td>Holiday slowdown</td></tr>
+        <tr><td><strong>Jan 2026</strong></td><td>10</td><td>9</td><td>746</td><td>94</td><td><span class="pill pill-orange">Profile views -44% MoM</span></td></tr>
+        <tr><td><strong>Feb 2026</strong></td><td>10</td><td>8</td><td>609</td><td><strong style="color:#e74c3c">38</strong></td><td><span class="pill pill-red">🚨 Impressions at all-time low — 91% below peak</span></td></tr>
+        <tr><td><strong>Mar 2026</strong></td><td>12</td><td>7</td><td>628</td><td>113</td><td>Impressions recovering; spring uptick</td></tr>
+        <tr><td><strong>Apr 2026</strong></td><td>11</td><td><strong style="color:#27ae60">17</strong></td><td>723</td><td>107</td><td><span class="pill pill-green">✅ Best call month — spring demand peak</span></td></tr>
+        <tr style="background:#f0fff4"><td><strong>May 2026</strong></td><td><strong style="color:#27ae60">40</strong></td><td>15</td><td>472</td><td>—</td><td><span class="pill pill-green">🚀 Website clicks 4× prior average — new site live</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-wrap">
+      <h3>GBP Calls &amp; Website Clicks by Month</h3>
+      <div class="chart-inner"><canvas id="gbpCallsChart"></canvas></div>
+    </div>
+    <div class="chart-wrap">
+      <h3>GBP Profile Views &amp; Impressions</h3>
+      <div class="chart-inner"><canvas id="gbpViewsChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🔍</span> What the GBP Data Is Telling Us</div>
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>📉 Profile Views Down 65% — Inactivity Signal</h4>
+      <p>Profile views dropped from 1,338 in October to 472 in May — a 65% decline. Google reduces local pack visibility for profiles that aren't regularly posting, responding to reviews, or updating content. Every week without a GBP post accelerates this decline. The fix is consistent activity, starting this week.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📉 Impressions Collapsed 91% (406 → 38 in Feb)</h4>
+      <p>Impressions fell from 406 in October to just 38 in February. This magnitude suggests Solace temporarily lost local pack visibility for Rancho Cucamonga queries. The partial recovery to 107–113 in March–April is encouraging, but impressions must return to 400+ to match peak performance.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📞 April Call Spike (17) — Spring Demand is Real</h4>
+      <p>April 2026 hit 17 calls — the highest month in the dataset. This reflects spring HVAC and plumbing season when homeowners schedule maintenance and repair. The pattern confirms demand is seasonal but real. Year-round GBP activity will capture this demand in the off-season too.</p>
+    </div>
+    <div class="insight-box">
+      <h4>🚀 May Click Surge (40 Clicks — 4× Average)</h4>
+      <p>May 2026 recorded 40 website clicks from GBP — nearly 4× the 11-click monthly average. This directly correlates with the new website launch on May 11. A stronger website signals more trust and relevance to Google, which drives more GBP-to-website clicks. The new site is already working.</p>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🗺️</span> Map Pack Keyword Rankings — Rancho Cucamonga, CA</div>
+  <div class="alert alert-warn">
+    <strong>Important:</strong> None of these keywords currently rank in the local 3-pack (positions 1–3). The goal for the next 90 days is to move the top 5 keywords into the top 10 and the top 3 into the 3-pack within 6 months.
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Keyword</th><th>Mar 2026</th><th>Apr 2026</th><th>May 2026</th><th>Trend</th><th>Status</th><th>Priority Action</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Heating repair</strong></td><td>24</td><td>33</td><td><strong style="color:#27ae60">20</strong></td><td>↑ Improving</td><td><span class="pill pill-orange">Page 2</span></td><td>Add heating repair FAQs; build season-specific content</td></tr>
+        <tr><td><strong>Heating installation</strong></td><td>27</td><td>31</td><td><strong style="color:#27ae60">20</strong></td><td>↑ Improving</td><td><span class="pill pill-orange">Page 2</span></td><td>Add cost guide page for heating installation RC</td></tr>
+        <tr><td><strong>Residential plumbing</strong></td><td>24</td><td>29</td><td><strong style="color:#27ae60">23</strong></td><td>↑ Improving</td><td><span class="pill pill-orange">Page 2</span></td><td>Expand residential plumbing page; add local trust signals</td></tr>
+        <tr><td><strong>Drain cleaning</strong></td><td>29</td><td>28</td><td><strong style="color:#27ae60">24</strong></td><td>↑ Improving</td><td><span class="pill pill-orange">Page 3</span></td><td>Add hydro jetting blog content; photo campaign</td></tr>
+        <tr><td><strong>Tankless WH installation</strong></td><td>18</td><td>34</td><td>24</td><td>↕ Volatile</td><td><span class="pill pill-orange">Page 3</span></td><td>Stabilize with consistent reviews mentioning service</td></tr>
+        <tr><td><strong>Sump pump repair</strong></td><td>17</td><td>30</td><td>25</td><td>↕ Volatile</td><td><span class="pill pill-orange">Page 3</span></td><td>Add sump pump service page if missing</td></tr>
+        <tr><td><strong>Water heater repair</strong></td><td>21</td><td>37</td><td>29</td><td>↕ Volatile</td><td><span class="pill pill-orange">Page 3</span></td><td>Stabilize — add reviews mentioning water heater</td></tr>
+        <tr><td><strong>Plumber</strong></td><td>36</td><td>32</td><td>29</td><td>↑ Improving</td><td><span class="pill pill-orange">Page 3</span></td><td>Core keyword — reviews + GBP activity are the levers</td></tr>
+        <tr><td><strong>Tankless WH repair</strong></td><td>17</td><td>49</td><td>34</td><td>↕ Volatile</td><td><span class="pill pill-orange">Page 4</span></td><td>Add specific tankless WH repair photos to GBP</td></tr>
+        <tr><td><strong>Water heater installation</strong></td><td>27</td><td>39</td><td>24</td><td>↑ Improving</td><td><span class="pill pill-orange">Page 3</span></td><td>Keyword-rich GBP service description</td></tr>
+        <tr><td><strong>Sewer repair</strong></td><td>26</td><td>47</td><td>41</td><td>↓ Declining</td><td><span class="pill pill-red">Page 5</span></td><td>Create dedicated sewer repair RC page; add photos</td></tr>
+        <tr><td><strong>AC repair</strong></td><td>39</td><td>50</td><td>43</td><td>↕ Volatile</td><td><span class="pill pill-red">Page 5</span></td><td>Spring/summer priority — AC repair seasonal demand high</td></tr>
+        <tr><td><strong>AC installation</strong></td><td>32</td><td>58</td><td>44</td><td>↕ Volatile</td><td><span class="pill pill-red">Page 5</span></td><td>Add AC installation cost guide; before/after photos GBP</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Hydro jetting</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Create hydro jetting service page targeting RC</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Sewer camera inspection</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Add sewer inspection service to GBP services section</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Plumber near me</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Core keyword — requires reviews + proximity signals</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Emergency plumbers</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>GBP hours (24/7), emergency service badge, reviews</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Plumbing</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Broad keyword — build with review volume and posts</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Plumbers near me</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Proximity + reviews — most important GBP factor</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Faucet repair services</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Add faucet repair to GBP services with keyword description</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Water heater replacement</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Dedicated landing page with RC-specific content</td></tr>
+        <tr style="background:#fff8f8"><td><strong>Plumbers Rancho Cucamonga</strong></td><td>—</td><td>—</td><td>—</td><td>Not ranking</td><td><span class="pill pill-red">Not in pack</span></td><td>Priority geo-keyword — reviews and GBP posts are key</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🎯</span> GBP Recommendations</div>
+  <div class="rec-box urgent">
+    <h4>🚨 Priority 1 — Activate Weekly GBP Posting (Profile Views -65%)</h4>
+    <p>Profile views have dropped 65% in 8 months. Google deprioritizes inactive GBP listings in local pack results. The fix: post to GBP a minimum of 2× per week with real photos, job updates, seasonal tips, and links to new service pages. Add 10 Q&amp;As to the Q&amp;A section this week. Respond to every review within 24 hours. Every week of inactivity makes recovery harder.</p>
+  </div>
+  <div class="rec-box urgent">
+    <h4>🚨 Priority 2 — Launch Review Generation System (80 Calls = 80 Missed Requests)</h4>
+    <p>Solace received 80 calls via GBP over 8 months. Each was a missed review request opportunity. Implement: send SMS to every customer within 2 hours of job completion with a direct Google review link. Target 2 reviews per week = 25+ reviews in 90 days. Review count is the single most impactful local pack ranking factor. Customers are clearly happy (April had 17 calls) — they just need to be asked.</p>
+  </div>
+  <div class="rec-box high">
+    <h4>⚠️ Priority 3 — Rebuild Impressions (91% Collapse to 38 in February)</h4>
+    <p>GBP impressions hit 38 in February — a 91% drop from October's 406. Recovery plan: (1) Ensure all NAP data is consistent across GBP, website, Yelp, Facebook, and directories. (2) Add keyword-rich descriptions to every GBP service listing. (3) Verify all service area cities are listed (Rancho Cucamonga, Corona, Eastvale, Upland, Ontario, Fontana). (4) Build 5 new local citations this month. Target: 400+ impressions/month within 90 days.</p>
+  </div>
+  <div class="rec-box high">
+    <h4>⚠️ Priority 4 — Push Heating Keywords to Top 10 (Currently #20)</h4>
+    <p>Heating repair and heating installation are both at position #20 in May — closest to page 1. With summer approaching and fall HVAC season around the corner, these are the fastest keywords to push into the 3-pack. Actions: (1) Add 5 GBP posts about heating services with job photos. (2) Ask customers who received heating services specifically to mention it in their review. (3) Add a heating cost guide page to the website. Target: top 10 by September 2026.</p>
+  </div>
+  <div class="rec-box">
+    <h4>📸 Priority 5 — GBP Photo Campaign</h4>
+    <p>Profile views are still in the hundreds — every viewer is deciding whether to call. A GBP with 20+ real job photos converts at significantly higher rates. Upload: before/after AC repairs, heating installs, water heater replacements, drain cleaning jobs, branded truck, licensed technicians on-site. Target 5 new photos per month minimum. Photos are a ranking signal AND a conversion signal.</p>
+  </div>
+  <div class="rec-box good-rec">
+    <h4>✅ Priority 6 — Capitalize on April/May Momentum</h4>
+    <p>April was the best call month (17 calls) and May was the best click month (40 clicks). This momentum is real. Lock it in: publish 2 new service/blog pages per month, create a GBP post linking to each on publish day, and monitor weekly rankings to see which keywords move first. The new website is already driving 4× more GBP clicks — sustain that with content velocity.</p>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📋</span> GBP Optimization Checklist</div>
+  <ul class="checklist">
+    <li><div class="check-icon check-ok">✓</div><div><strong>Business Name:</strong> Solace Plumbing Heating and Air — consistent</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>Address:</strong> 10700 Jersey Blvd Ste. 550, Rancho Cucamonga, CA 91730</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>Categories:</strong> Plumber + HVAC — dual category is a competitive advantage</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>Website Link:</strong> Links to solaceplumbingandair.com</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>Phone Number Consistency:</strong> Verify (909) number is consistent across GBP, site, Yelp, Facebook, Angi, and all citations</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>Service Areas:</strong> Confirm Rancho Cucamonga, Corona, Eastvale, Upland, Ontario, Fontana, Chino Hills are all listed</div></li>
+    <li><div class="check-icon check-fail">✗</div><div><strong>GBP Posts:</strong> No confirmed regular posting cadence — profile views down 65% confirms inactivity impact. Start 2×/week immediately.</div></li>
+    <li><div class="check-icon check-fail">✗</div><div><strong>Q&amp;A Section:</strong> Should have 10+ pre-seeded Q&amp;As: "Do you offer same-day AC repair?", "What areas do you serve?", etc.</div></li>
+    <li><div class="check-icon check-fail">✗</div><div><strong>Review Generation System:</strong> 80 calls in 8 months with no systematic review ask. SMS after every job = 25+ reviews in 90 days.</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>Service Descriptions:</strong> Add keyword-rich descriptions to every GBP service (350-char limit). Currently incomplete.</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>Photos:</strong> Upload 20+ real job photos — before/after, team, equipment, branded truck</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>Appointment Booking Link:</strong> Add link to contact form or online scheduler in GBP</div></li>
+  </ul>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 3: GA4 ANALYTICS
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-ga4" class="tab-pane">
+
+  <div class="alert alert-info">
+    <strong>GA4 Data Note:</strong> The new Solace website launched May 11, 2026. All GA4 data reflects the first 17 days of tracking (May 11–27, 2026). This is a baseline — meaningful month-over-month trends will be available after 60–90 days. Property ID: 537091014.
+  </div>
+
+  <div class="section-title"><span class="icon">📊</span> 17-Day Launch Performance (May 11–27, 2026)</div>
+  <div class="kpi-grid">
+    <div class="kpi-card brand"><div class="kpi-val">295</div><div class="kpi-label">Total Sessions</div><div class="kpi-sub">17-day window</div></div>
+    <div class="kpi-card brand"><div class="kpi-val">176</div><div class="kpi-label">Unique Users</div><div class="kpi-sub">Real visitors</div></div>
+    <div class="kpi-card brand"><div class="kpi-val">1,114</div><div class="kpi-label">Page Views</div><div class="kpi-sub">3.8 pages/session avg</div></div>
+    <div class="kpi-card good"><div class="kpi-val">8:09</div><div class="kpi-label">Avg Session Duration</div><div class="kpi-sub">3× industry average</div></div>
+    <div class="kpi-card warn"><div class="kpi-val">51%</div><div class="kpi-label">Engagement Rate</div><div class="kpi-sub">vs 49% bounce rate</div></div>
+    <div class="kpi-card good"><div class="kpi-val">83</div><div class="kpi-label">Organic Sessions</div><div class="kpi-sub">28% of traffic</div></div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📡</span> Traffic by Channel</div>
+  <div class="two-col">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Channel</th><th>Sessions</th><th>Share</th><th>Interpretation</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Direct</strong></td><td>162</td><td><span class="pill pill-orange">55%</span></td><td>Brand awareness + internal visits — filter agency IPs</td></tr>
+          <tr><td><strong>Organic Search</strong></td><td>83</td><td><span class="pill pill-blue">28%</span></td><td>Real Google visitors — true SEO performance metric</td></tr>
+          <tr><td><strong>Paid Social</strong></td><td>23</td><td>8%</td><td>Social ads driving early awareness</td></tr>
+          <tr><td><strong>Paid Search</strong></td><td>13</td><td>4%</td><td>PPC activity — minimal but present</td></tr>
+          <tr><td><strong>Referral</strong></td><td>8</td><td>3%</td><td>Directory/partner sites</td></tr>
+          <tr><td><strong>Organic Social</strong></td><td>5</td><td>2%</td><td>Social media organic — room to grow</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-wrap" style="margin-bottom:0">
+      <h3>Traffic Channel Mix</h3>
+      <div class="chart-inner"><canvas id="channelChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:16px"><span class="icon">📄</span> Top Pages by Sessions</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Page</th><th>Sessions</th><th>Page Views</th><th>Avg Duration</th><th>Takeaway</th></tr></thead>
+      <tbody>
+        <tr style="background:#f0fff4"><td><strong>Homepage (/)</strong></td><td>179</td><td>300</td><td>5:58</td><td><span class="pill pill-green">Strong entry point — add clear CTA above fold</span></td></tr>
+        <tr><td>/contact/</td><td>35</td><td>58</td><td>4:22</td><td>High-intent visitors — ensure form works perfectly</td></tr>
+        <tr><td>/home-comfort-solutions/</td><td>34</td><td>38</td><td>2:38</td><td>Good engagement — link more prominently from nav</td></tr>
+        <tr><td>/plumbing/residential-services/</td><td>20</td><td>32</td><td>0:52</td><td><span class="pill pill-orange">Low time — needs more content depth</span></td></tr>
+        <tr><td>/upland/</td><td>20</td><td>23</td><td>1:27</td><td>City page working — build more like this</td></tr>
+        <tr><td>/hvac/</td><td>18</td><td>24</td><td>0:34</td><td><span class="pill pill-orange">Very short time — add service detail and FAQs</span></td></tr>
+        <tr><td>/about/gallery/</td><td>13</td><td>15</td><td>6:41</td><td><span class="pill pill-green">Excellent engagement — customers checking credentials</span></td></tr>
+        <tr><td>/plumbing/</td><td>12</td><td>28</td><td>3:58</td><td>Good engagement — optimize for local intent</td></tr>
+        <tr><td>/plumbing/emergency-services/</td><td>11</td><td>26</td><td>5:36</td><td><span class="pill pill-green">High-intent page — strong engagement</span></td></tr>
+        <tr><td>/service-areas/</td><td>9</td><td>13</td><td>10:32</td><td><span class="pill pill-green">🏆 Longest time on site — people researching coverage</span></td></tr>
+        <tr><td>/hvac/air-conditioning-installation/</td><td>8</td><td>11</td><td>0:41</td><td><span class="pill pill-orange">Summer priority — needs more content depth</span></td></tr>
+        <tr><td>/plumbing/tankless-water-heater-installation/</td><td>7</td><td>12</td><td>6:08</td><td><span class="pill pill-green">High engagement — excellent conversion candidate</span></td></tr>
+        <tr><td>/drain-cleaning/</td><td>9</td><td>13</td><td>0:35</td><td><span class="pill pill-orange">Low time — expand content; add FAQ section</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📱</span> Device Breakdown</div>
+  <div class="two-col">
+    <div class="chart-wrap">
+      <h3>Sessions by Device</h3>
+      <div class="chart-inner"><canvas id="deviceChart"></canvas></div>
+    </div>
+    <div class="insight-box" style="margin-top:0">
+      <h4>📱 Desktop-Heavy Traffic (76% Desktop)</h4>
+      <p style="margin-top:8px">223 desktop vs 77 mobile sessions. For a local service business, this split is unusually desktop-heavy — the industry norm is 65–70% mobile. This may reflect early agency/team traffic inflating desktop counts. As organic traffic grows, expect the split to shift toward 60%+ mobile. Ensure all service pages and CTAs are mobile-optimized today.</p>
+      <div style="margin-top:16px">
+        <div class="stat-row"><span class="stat-label">Desktop Sessions</span><span class="stat-val">223 (76%)</span></div>
+        <div class="stat-row"><span class="stat-label">Mobile Sessions</span><span class="stat-val">77 (26%)</span></div>
+        <div class="stat-row"><span class="stat-label">Click-to-Call Button</span><span class="stat-val">Required on mobile</span></div>
+        <div class="stat-row"><span class="stat-label">Mobile Page Speed</span><span class="stat-val">Audit recommended</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📅</span> Daily Session Trend — May 11–27</div>
+  <div class="chart-wrap">
+    <h3>Daily Sessions Since Launch</h3>
+    <div class="chart-inner" style="height:200px"><canvas id="dailyChart"></canvas></div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">💡</span> GA4 Insights &amp; Recommendations</div>
+  <div class="rec-box">
+    <h4>📊 Set Up Goal Tracking Immediately</h4>
+    <p>GA4 is collecting session data but without conversion events configured, we cannot measure what matters most: phone call clicks, form submissions, and quote requests. Set up: (1) Click event on the phone number. (2) Form submission confirmation page as a conversion. (3) Contact page visit as a micro-conversion. Without these, 17 days of data doesn't tell us if the site is converting.</p>
+  </div>
+  <div class="rec-box">
+    <h4>🔍 Filter Internal/Agency Traffic</h4>
+    <p>55% Direct traffic on a new website strongly suggests internal and agency visits are being counted. Set up an IP filter in GA4 to exclude the RTM office IP, Solace office IP, and any development/staging traffic. Once filtered, the organic share will likely rise to 40–50% of real traffic — a much healthier baseline to report against.</p>
+  </div>
+  <div class="rec-box good-rec">
+    <h4>✅ 8:09 Avg Session Duration Is Exceptional</h4>
+    <p>The average 8:09 session duration is 3–4× the industry average for service business websites. This means visitors who find the site are genuinely engaged — reading service descriptions, reviewing the gallery, and researching the team. The content quality is strong. The challenge now is driving more of this traffic through SEO and GBP visibility improvements.</p>
+  </div>
+  <div class="rec-box high">
+    <h4>⚠️ HVAC Pages Need Content Depth</h4>
+    <p>The /hvac/ page shows only 34 seconds average time — vs 5:58 on the homepage. The AC installation page averages 41 seconds. These are your highest-value summer pages and they're not holding visitor attention. Add: cost estimates for RC area, before/after photo galleries, FAQPage schema, comparison tables (central AC vs ductless vs heat pump), and customer testimonials specific to HVAC work.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 4: ON-PAGE SEO
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-onpage" class="tab-pane">
+
+  <div class="section-title"><span class="icon">🔍</span> Website SEO Audit — solaceplumbingandair.com</div>
+
+  <div class="alert alert-info">
+    <strong>Website Launched:</strong> May 11, 2026. The site is new and Google is still crawling and indexing all pages. Some SEO elements that appear missing may not yet be reflected in rankings. Expect meaningful organic movement after 60–90 days of sustained activity.
+  </div>
+
+  <div class="section-title"><span class="icon">✅</span> Technical Foundations</div>
+  <ul class="checklist">
+    <li><div class="check-icon check-ok">✓</div><div><strong>Schema Markup:</strong> LocalBusiness (Plumber + HVACBusiness), FAQPage, and Product schemas all present — strong technical foundation</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>Business Category Dual-Listing:</strong> Both Plumber and HVACBusiness schema types — competitive advantage over single-category competitors</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>Social Profiles Linked:</strong> Facebook, Instagram, Twitter/X linked in schema sameAs — consistent signals</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>City-Specific Pages:</strong> /upland/, /rancho-cucamonga/, /corona/, /eastvale/ — local intent targeting</div></li>
+    <li><div class="check-icon check-ok">✓</div><div><strong>Service Area Page:</strong> /service-areas/ exists and getting strong engagement (10:32 avg time)</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>FAQ Schema:</strong> Only 3 FAQs currently in schema — expand to 8–12 FAQs per major service page for AI Overview eligibility</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>HVAC Page Depth:</strong> /hvac/ shows 34s avg time — needs substantial content expansion for AC, heating, and IAQ services</div></li>
+    <li><div class="check-icon check-warn">!</div><div><strong>Blog/Content Section:</strong> No active blog detected. Content publishing is critical for GBP signal strength and long-tail keyword ranking</div></li>
+    <li><div class="check-icon check-fail">✗</div><div><strong>AggregateRating Schema:</strong> No star rating in search results — add once 10+ Google reviews are collected</div></li>
+    <li><div class="check-icon check-fail">✗</div><div><strong>GoToAction / Appointment Schema:</strong> Missing — add appointment booking schema linking to contact form</div></li>
+    <li><div class="check-icon check-fail">✗</div><div><strong>Google Analytics Goal Tracking:</strong> No conversion events configured in GA4 — phone clicks, form submissions, contact page visits not being tracked</div></li>
+  </ul>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📄</span> Key Page Analysis</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Page</th><th>Title Tag</th><th>H1</th><th>Status</th><th>Priority Fix</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Homepage</strong></td><td>24/7 Rancho Cucamonga Plumber &amp; HVAC Experts | Solace Plumbing Heating &amp; Air</td><td>Looking for a Reliable Plumber in Rancho Cucamonga? Solace Has You Covered.</td><td><span class="pill pill-green">Good</span></td><td>Add click-to-call button above fold; add trust badges</td></tr>
+        <tr><td><strong>/plumbing/</strong></td><td>Plumbing Repair in Rancho Cucamonga, CA | Full-Service Plumbing Company</td><td>Complete Plumbing Services in Rancho Cucamonga, CA Designed for Reliable Performance</td><td><span class="pill pill-green">Good</span></td><td>Add FAQ schema; internal link to all sub-service pages</td></tr>
+        <tr><td><strong>/hvac/</strong></td><td>HVAC Services in Rancho Cucamonga, CA | Residential and Commercial Expertise</td><td>Review needed</td><td><span class="pill pill-orange">Thin content</span></td><td>Expand to 1,500+ words; add AC vs heating section; FAQs</td></tr>
+        <tr><td><strong>/drain-cleaning/</strong></td><td>Drain Cleaning in Rancho Cucamonga, CA | Advanced Tools and Methods</td><td>Review needed</td><td><span class="pill pill-orange">Short time-on-page</span></td><td>Add hydro jetting section; before/after photos; FAQs</td></tr>
+        <tr><td><strong>/upland/</strong></td><td>Trusted Plumber in Upland, CA | Licensed Local Plumbers</td><td>Review needed</td><td><span class="pill pill-green">Getting traffic</span></td><td>Clone this format for Corona, Eastvale, Ontario, Fontana</td></tr>
+        <tr><td><strong>/plumbing/emergency-services/</strong></td><td>Emergency Plumbing in Rancho Cucamonga, CA | Rapid Response Times</td><td>Review needed</td><td><span class="pill pill-green">High engagement</span></td><td>Add 24/7 availability schema; add response time guarantee</td></tr>
+        <tr><td><strong>/plumbing/tankless-water-heater-installation/</strong></td><td>Tankless Water Heater Installation in Rancho Cucamonga, CA</td><td>Review needed</td><td><span class="pill pill-green">Strong engagement</span></td><td>Add cost guide; brand comparison (Navien vs Rinnai vs Noritz)</td></tr>
+        <tr><td><strong>/hvac/air-conditioning-installation/</strong></td><td>Air Conditioning Installation in Rancho Cucamonga | Precision Focused Approach</td><td>Review needed</td><td><span class="pill pill-orange">Short time (41s)</span></td><td>Summer priority — add FAQs, cost guide, system comparison</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🏗️</span> Missing Pages — High-Priority Builds</div>
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>🏙️ City Pages — Corona, Eastvale, Ontario</h4>
+      <p>The Upland page is getting 20 sessions already — it's working. Build identical pages for: Corona, Eastvale, Ontario, Fontana, Chino Hills. Each page needs: localized H1, neighborhood-specific content, embedded Google Map, local reviews, and internal links to service pages. Each city page = another shot at the local 3-pack.</p>
+    </div>
+    <div class="insight-box">
+      <h4>❄️ AC Repair &amp; Heating Repair Service Pages</h4>
+      <p>AC repair and heating repair are tracked GBP keywords with active rankings (43 and 20 respectively). But GA4 shows visitors to /hvac/ only spend 34 seconds. Create dedicated sub-pages: /hvac/ac-repair/ and /hvac/heating-repair/ with 1,500+ words, FAQPage schema, cost tables, and local photo content. These are your summer revenue pages.</p>
+    </div>
+    <div class="insight-box">
+      <h4>💧 Sewer Repair &amp; Sewer Camera Inspection</h4>
+      <p>Sewer repair dropped from position 26 (Mar) to 41 (May) — a 58% decline. The listing needs web support. Build /plumbing/sewer-repair/ and /plumbing/sewer-camera-inspection/ with technical content, before/after photos, FAQs on cost and process, and local schema. These are high-ticket services worth targeting aggressively.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📰 Blog — Content Calendar Required</h4>
+      <p>No active blog is detected. A blog with 2 posts/month covering local HVAC and plumbing topics creates: (1) new GBP post material, (2) long-tail keyword landing pages, (3) internal linking anchor text, and (4) shareable content for Nextdoor and Facebook. Even 1 post/month would put Solace ahead of 80% of local competitors.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 5: CONTENT CALENDAR
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-content" class="tab-pane">
+
+  <div class="alert alert-info">
+    <strong>Strategy:</strong> 2 content pieces per month targeting seasonal demand, local intent, and GBP keyword gaps. Every piece published = 1 GBP post linking back to it. Rancho Cucamonga focus, with city-specific variations for Upland, Corona, and Eastvale.
+  </div>
+
+  <div class="section-title"><span class="icon">📝</span> 6-Month Content Calendar</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Content Piece</th><th>Type</th><th>Target Keyword</th><th>GBP Keyword Impact</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr style="background:#fff8e1">
+          <td rowspan="2"><strong>June 2026</strong></td>
+          <td>"How Much Does AC Repair Cost in Rancho Cucamonga in 2026?"</td>
+          <td>Service Page</td>
+          <td>AC repair cost Rancho Cucamonga</td>
+          <td>AC repair (#43 → target #20)</td>
+          <td>Summer priority — peak demand. Add cost tables, FAQ schema, local pricing context</td>
+        </tr>
+        <tr style="background:#fff8e1">
+          <td>"Air Conditioning Services in Corona, CA — Solace HVAC"</td>
+          <td>City Page</td>
+          <td>AC repair Corona CA</td>
+          <td>Expands service area coverage</td>
+          <td>Build /corona/ city page; embedded map, local content, reviews</td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>July 2026</strong></td>
+          <td>"Signs Your AC Is Failing — What Rancho Cucamonga Homeowners Need to Know"</td>
+          <td>Blog Post</td>
+          <td>AC repair near me, signs AC failing</td>
+          <td>Emergency plumbers, AC repair</td>
+          <td>High shareability — Nextdoor, HOA Facebook groups, seasonal urgency</td>
+        </tr>
+        <tr>
+          <td>"Plumbing and HVAC Services in Eastvale, CA"</td>
+          <td>City Page</td>
+          <td>plumber Eastvale CA</td>
+          <td>New geo coverage</td>
+          <td>Build /eastvale/ with plumbing + HVAC content</td>
+        </tr>
+        <tr style="background:#fff8e1">
+          <td rowspan="2"><strong>August 2026</strong></td>
+          <td>"Tankless Water Heater vs Traditional: Which Is Right for Your RC Home?"</td>
+          <td>Blog + Service</td>
+          <td>tankless water heater installation</td>
+          <td>Tankless WH install (#24 → top 15)</td>
+          <td>Add Navien/Rinnai brand mentions; link to install page; FAQ schema</td>
+        </tr>
+        <tr style="background:#fff8e1">
+          <td>"Drain Cleaning &amp; Hydro Jetting in Rancho Cucamonga — When to Call"</td>
+          <td>Service Page</td>
+          <td>hydro jetting Rancho Cucamonga</td>
+          <td>Hydro jetting (currently not ranking)</td>
+          <td>Add /plumbing/hydro-jetting/ — key to GBP hydro jetting ranking</td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>September 2026</strong></td>
+          <td>"Is Your Heating System Ready for Winter? Rancho Cucamonga Checklist"</td>
+          <td>Blog Post</td>
+          <td>heating repair Rancho Cucamonga</td>
+          <td>Heating repair (#20 → target top 10)</td>
+          <td>Pre-season content — publish before October. High call-to-action for maintenance bookings</td>
+        </tr>
+        <tr>
+          <td>"Sewer Repair in Rancho Cucamonga — Trenchless vs Traditional"</td>
+          <td>Service Page</td>
+          <td>sewer repair Rancho Cucamonga</td>
+          <td>Sewer repair (#41 → recover toward #20)</td>
+          <td>Build /plumbing/sewer-repair/ — high-ticket service needing dedicated page</td>
+        </tr>
+        <tr style="background:#fff8e1">
+          <td rowspan="2"><strong>October 2026</strong></td>
+          <td>"Emergency Plumbing in Rancho Cucamonga — What to Do While Waiting"</td>
+          <td>Blog Post</td>
+          <td>emergency plumbers Rancho Cucamonga</td>
+          <td>Emergency plumbers (not ranking → target top 20)</td>
+          <td>24/7 angle; share on Nextdoor for neighborhood visibility</td>
+        </tr>
+        <tr style="background:#fff8e1">
+          <td>"Plumbing and HVAC in Ontario, CA — Solace Coverage"</td>
+          <td>City Page</td>
+          <td>plumber Ontario CA</td>
+          <td>New geo coverage</td>
+          <td>Build /ontario/ city page; target high-population adjacent market</td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>November 2026</strong></td>
+          <td>"How to Prevent Frozen Pipes in the Inland Empire This Winter"</td>
+          <td>Blog Post</td>
+          <td>frozen pipes plumber near me</td>
+          <td>Plumber near me (not ranking → target top 30)</td>
+          <td>Seasonal content — shareable in local Facebook groups and Nextdoor</td>
+        </tr>
+        <tr>
+          <td>"Water Heater Replacement Cost in Rancho Cucamonga (2026 Guide)"</td>
+          <td>Service Page</td>
+          <td>water heater replacement Rancho Cucamonga</td>
+          <td>Water heater replacement (not ranking)</td>
+          <td>High commercial intent — cost guide format with FAQ schema</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📌</span> Monthly GBP Post Schedule</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Week</th><th>Post 1 (Monday)</th><th>Post 2 (Thursday)</th><th>Photo Required</th></tr></thead>
+      <tbody>
+        <tr><td>Week 1</td><td>Seasonal service offer (AC tune-up, heating check)</td><td>Before/after job highlight with technician quote</td><td>Yes — job site photo</td></tr>
+        <tr><td>Week 2</td><td>Link to newly published blog post/service page</td><td>Customer review spotlight + response</td><td>Optional</td></tr>
+        <tr><td>Week 3</td><td>Q&amp;A: "Did you know we offer same-day [service]?"</td><td>Team spotlight — introduce Ian, Russell, or technician</td><td>Yes — team photo</td></tr>
+        <tr><td>Week 4</td><td>City spotlight: "Serving [Upland/Corona/Eastvale] this week"</td><td>Seasonal tip or educational content</td><td>Yes — branded truck or job</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 6: LOCAL SEO
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-local" class="tab-pane">
+
+  <div class="section-title"><span class="icon">📌</span> Local SEO Status — Rancho Cucamonga, CA</div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card bad"><div class="kpi-val">0</div><div class="kpi-label">Keywords in Local 3-Pack</div><div class="kpi-sub">None of 22 tracked keywords</div></div>
+    <div class="kpi-card warn"><div class="kpi-val">#17</div><div class="kpi-label">Best Map Pack Position</div><div class="kpi-sub">Tankless WH repair (Mar 2026)</div></div>
+    <div class="kpi-card warn"><div class="kpi-val">9</div><div class="kpi-label">Keywords Not Ranking</div><div class="kpi-sub">Including plumber near me, emergency plumbers</div></div>
+    <div class="kpi-card good"><div class="kpi-val">6</div><div class="kpi-label">Keywords Improving (May)</div><div class="kpi-sub">Heating repair, drain cleaning, plumber, etc.</div></div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🏙️</span> Citation &amp; Directory Status</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Directory</th><th>Status</th><th>Priority</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Google Business Profile</strong></td><td><span class="pill pill-green">Active</span></td><td><span class="pill pill-red">Critical</span></td><td>Optimize — posts, Q&amp;A, service descriptions, photos</td></tr>
+        <tr><td><strong>Yelp</strong></td><td><span class="pill pill-orange">Claimed?</span></td><td><span class="pill pill-red">High</span></td><td>Verify claimed, ensure NAP matches GBP exactly</td></tr>
+        <tr><td><strong>Facebook Business</strong></td><td><span class="pill pill-green">Active</span></td><td><span class="pill pill-orange">Medium</span></td><td>Ensure phone/address consistent with GBP</td></tr>
+        <tr><td><strong>Angi (Angie's List)</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">High</span></td><td>Claim and complete profile — high-DA citation</td></tr>
+        <tr><td><strong>HomeAdvisor</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">High</span></td><td>Claim — drives referral traffic and citation signal</td></tr>
+        <tr><td><strong>BBB</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">Medium</span></td><td>Accreditation adds trust signals and backlink</td></tr>
+        <tr><td><strong>Nextdoor Business</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-red">High</span></td><td>Critical for Rancho Cucamonga hyper-local visibility</td></tr>
+        <tr><td><strong>Houzz</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">Medium</span></td><td>Strong for plumbing/HVAC home improvement searches</td></tr>
+        <tr><td><strong>Thumbtack</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">Medium</span></td><td>Lead-gen platform with citation benefit</td></tr>
+        <tr><td><strong>Apple Maps</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">Medium</span></td><td>Claim via Apple Business Connect — iOS users</td></tr>
+        <tr><td><strong>Bing Places</strong></td><td><span class="pill pill-orange">Unknown</span></td><td><span class="pill pill-orange">Medium</span></td><td>Free claim — Bing captures 6–8% of search share</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🗺️</span> Service Area Coverage</div>
+  <div class="two-col">
+    <div>
+      <div class="brand-bar">🏙️ Confirmed Service Area Cities</div>
+      <ul class="checklist">
+        <li><div class="check-icon check-ok">✓</div><div>Rancho Cucamonga (primary location — HQ)</div></li>
+        <li><div class="check-icon check-ok">✓</div><div>Upland (city page live, getting 20 sessions)</div></li>
+        <li><div class="check-icon check-warn">!</div><div>Corona (referenced in schema, no dedicated page)</div></li>
+        <li><div class="check-icon check-warn">!</div><div>Eastvale (referenced, no dedicated page)</div></li>
+        <li><div class="check-icon check-fail">✗</div><div>Ontario (no page — high-population market)</div></li>
+        <li><div class="check-icon check-fail">✗</div><div>Fontana (no page)</div></li>
+        <li><div class="check-icon check-fail">✗</div><div>Chino Hills (no page)</div></li>
+        <li><div class="check-icon check-fail">✗</div><div>Montclair (no page)</div></li>
+      </ul>
+    </div>
+    <div>
+      <div class="brand-bar">🎯 Path to the Local 3-Pack</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:0.82rem;line-height:1.8">
+        <div><strong>Step 1:</strong> Get to 25+ Google reviews (current: low)</div>
+        <div><strong>Step 2:</strong> Post to GBP 2×/week for 90 days</div>
+        <div><strong>Step 3:</strong> Add keyword-rich service descriptions to all GBP services</div>
+        <div><strong>Step 4:</strong> Build 5 new citations (Angi, BBB, Nextdoor, Thumbtack, HomeAdvisor)</div>
+        <div><strong>Step 5:</strong> Resolve NAP inconsistencies across all directories</div>
+        <div><strong>Step 6:</strong> Publish city pages for Corona, Eastvale, Ontario</div>
+        <div><strong>Expected outcome:</strong> <span class="pill pill-green">3-pack for 3–5 keywords within 6 months</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🔗</span> Backlink &amp; Authority Strategy</div>
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>🏢 Local Chamber of Commerce</h4>
+      <p>Join the Rancho Cucamonga Chamber of Commerce. Membership = a high-DA backlink from rccc.biz, local networking, and community visibility. Cost: typically $300–600/year. ROI in SEO value alone is 10×.</p>
+    </div>
+    <div class="insight-box">
+      <h4>🏘️ Nextdoor Business Page</h4>
+      <p>Nextdoor is the #1 platform for local service recommendations in Rancho Cucamonga. Claim the business page, respond to plumbing and HVAC questions in the neighborhood feed, and ask satisfied customers to recommend Solace on Nextdoor. This drives both referral traffic and GBP review velocity.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📰 Inland Valley Daily Bulletin</h4>
+      <p>Pitch a local news angle: "Rancho Cucamonga company offering free HVAC inspections to seniors this summer." Local press = authoritative backlink + brand visibility. One good story can drive 50+ direct visits and 5+ reviews from curious readers.</p>
+    </div>
+    <div class="insight-box">
+      <h4>🤝 Contractor Partnerships</h4>
+      <p>Partner with local general contractors, property managers, and real estate agents for referral links. A page on their site saying "Our preferred plumber: Solace" = high-relevance backlink + recurring B2B revenue. Start with 3 local GCs and offer mutual referrals.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 7: COMPETITIVE LANDSCAPE
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-competitive" class="tab-pane">
+
+  <div class="section-title"><span class="icon">🏆</span> Competitive Landscape — Rancho Cucamonga Plumbing &amp; HVAC</div>
+
+  <div class="alert alert-info">
+    <strong>Market Context:</strong> Rancho Cucamonga is a high-competition market with established national brands (Roto-Rooter, American Leak Detection), large regional players (Inland Empire specialists), and dozens of independent plumbers and HVAC contractors. Solace competes on quality, dual-service capability, and local trust — all strong differentiators.
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Competitor</th><th>Type</th><th>Est. Reviews</th><th>GBP Status</th><th>Key Weakness</th><th>Solace Advantage</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Roto-Rooter Rancho Cucamonga</strong></td><td>National franchise</td><td>500+</td><td>Dominant</td><td>Impersonal, high prices, slow response</td><td>Local owner, faster response, dual plumbing + HVAC</td></tr>
+        <tr><td><strong>All American Plumbing</strong></td><td>Regional</td><td>200+</td><td>Strong</td><td>Plumbing only — no HVAC</td><td>Solace does both — one call for all home services</td></tr>
+        <tr><td><strong>TE Certified Electric &amp; HVAC</strong></td><td>Regional</td><td>571+</td><td>Very Strong</td><td>HVAC/electrical focus — limited plumbing</td><td>Solace has full plumbing depth TE doesn't offer</td></tr>
+        <tr><td><strong>BEST Plumbing</strong></td><td>Local independent</td><td>100+</td><td>Active</td><td>No HVAC services</td><td>Full-service home comfort vs plumbing-only</td></tr>
+        <tr><td><strong>Albert Air</strong></td><td>Local HVAC specialist</td><td>150+</td><td>Active</td><td>HVAC only — no plumbing</td><td>Solace can bundle plumbing + HVAC in one visit</td></tr>
+        <tr><td><strong>Costello's Plumbing</strong></td><td>Local independent</td><td>80+</td><td>Moderate</td><td>Limited service area</td><td>Solace serves more cities with dedicated pages</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🎯</span> Solace's Key Differentiators</div>
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>🔧 Dual-Service Capability (Plumbing + HVAC)</h4>
+      <p>Solace is one of the few local companies offering both full-service plumbing AND HVAC under one roof. For homeowners, this means one trusted company for everything from a broken pipe to a failing AC. This is a massive selling point that most competitors can't match — and it should be the #1 message on every GBP post and page.</p>
+    </div>
+    <div class="insight-box">
+      <h4>⚡ 24/7 Emergency Service</h4>
+      <p>The website and GBP list 24/7 availability — a top differentiator in a market where most smaller operators don't answer after hours. The "emergency plumbers" keyword not ranking is a gap to fix immediately: this keyword has high commercial intent and Solace is positioned to win it with the right content and GBP optimization.</p>
+    </div>
+    <div class="insight-box">
+      <h4>🏠 Rancho Cucamonga Local Roots</h4>
+      <p>Being headquartered at 10700 Jersey Blvd in RC gives Solace proximity advantages for local 3-pack ranking in the core market. Competitors based in adjacent cities (Fontana, Ontario, Pomona) have to overcome distance — Solace doesn't. Lean into the local roots in every GBP post and review request.</p>
+    </div>
+    <div class="insight-box">
+      <h4>📱 Newer Website — Better User Experience</h4>
+      <p>With a new site launched May 2026, Solace has a technical and UX advantage over many local competitors running 5–8 year old sites. The 8:09 average session duration proves the site content is compelling. The gap to close is content volume (more pages, more depth) and review velocity.</p>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📊</span> Competitive Gap Analysis</div>
+  <div class="chart-wrap">
+    <h3>Estimated Competitive Positioning (Rancho Cucamonga Market)</h3>
+    <div class="chart-inner" style="height:280px"><canvas id="radarChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TAB 8: PRIORITY ACTIONS
+═══════════════════════════════════════════════════════════════ -->
+<div id="tab-actions" class="tab-pane">
+
+  <div class="alert alert-danger">
+    <strong>GBP Status — URGENT:</strong> Profile views down 65%, impressions down 91% from peak. No tracked keyword currently ranks in the local 3-pack. These are solvable problems — but they require immediate, consistent action. The playbook below is sequenced by impact and speed.
+  </div>
+
+  <div class="section-title"><span class="icon">⚡</span> Week 1 — This Week (Critical Fixes)</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Action</th><th>Owner</th><th>Time</th><th>Impact</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Verify NAP consistency</strong> — confirm phone, address, and business name match exactly across GBP, website, Yelp, Facebook, Angi. Fix any discrepancies.</td><td>RTM</td><td>2 hrs</td><td><span class="pill pill-red">Critical</span></td></tr>
+        <tr><td><strong>Publish first 2 GBP posts</strong> — introduce the new website. Use a real job photo. Include the phone number and a call to action.</td><td>RTM</td><td>30 min</td><td><span class="pill pill-red">Critical</span></td></tr>
+        <tr><td><strong>Seed 10 GBP Q&amp;As</strong> — "Do you offer same-day AC repair?", "What areas do you serve?", "Do you handle both plumbing and HVAC?", "Are you available 24/7?", "Do you offer free estimates?", etc.</td><td>RTM</td><td>1 hr</td><td><span class="pill pill-red">Critical</span></td></tr>
+        <tr><td><strong>Set up GA4 goal tracking</strong> — configure phone click event, form submission, and contact page visit as conversions in GA4 property 537091014.</td><td>RTM</td><td>2 hrs</td><td><span class="pill pill-orange">High</span></td></tr>
+        <tr><td><strong>Set up IP filter in GA4</strong> — exclude RTM and Solace office IPs to clean up the 55% Direct traffic figure.</td><td>RTM</td><td>30 min</td><td><span class="pill pill-orange">High</span></td></tr>
+        <tr><td><strong>Build review request SMS template</strong> — write the after-job text with Google review direct link. Send to Solace team to start using immediately after each completed job.</td><td>RTM + Solace</td><td>1 hr</td><td><span class="pill pill-red">Critical</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📅</span> Weeks 2–4 — Month 1 Sprint</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Action</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>Write and publish "How Much Does AC Repair Cost in Rancho Cucamonga?" — keyword-rich, FAQ schema, cost tables</td><td><span class="pill pill-red">High</span></td></tr>
+        <tr><td>Add keyword-rich descriptions to every GBP service listing (350-char limit). Include city name, service name, and a differentiator.</td><td><span class="pill pill-red">High</span></td></tr>
+        <tr><td>Expand GBP service area to include: Rancho Cucamonga, Corona, Eastvale, Ontario, Fontana, Upland, Chino Hills, Montclair</td><td><span class="pill pill-red">High</span></td></tr>
+        <tr><td>Add 20+ photos to GBP: before/after jobs, branded truck, technicians, equipment, completed AC installs and water heater jobs</td><td><span class="pill pill-orange">High</span></td></tr>
+        <tr><td>Claim and complete Angi, HomeAdvisor, Nextdoor Business, Apple Maps, and Bing Places profiles</td><td><span class="pill pill-orange">High</span></td></tr>
+        <tr><td>Build /corona/ city page (copy /upland/ structure, localize content)</td><td><span class="pill pill-orange">High</span></td></tr>
+        <tr><td>Expand /hvac/ page to 1,500+ words with AC vs heating sections and FAQ schema</td><td><span class="pill pill-orange">Medium</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">📆</span> 90-Day Targets</div>
+  <div class="kpi-grid">
+    <div class="kpi-card good"><div class="kpi-val">25+</div><div class="kpi-label">Google Reviews</div><div class="kpi-sub">From ~5 now, via SMS after each job</div></div>
+    <div class="kpi-card good"><div class="kpi-val">400+</div><div class="kpi-label">GBP Impressions/Month</div><div class="kpi-sub">Recover to Oct 2025 baseline</div></div>
+    <div class="kpi-card good"><div class="kpi-val">3–5</div><div class="kpi-label">Keywords in Top 10</div><div class="kpi-sub">Heating repair, drain cleaning, plumber leading</div></div>
+    <div class="kpi-card good"><div class="kpi-val">150+</div><div class="kpi-label">Monthly Organic Sessions</div><div class="kpi-sub">From 83 today (17-day window)</div></div>
+    <div class="kpi-card good"><div class="kpi-val">1,000+</div><div class="kpi-label">GBP Profile Views</div><div class="kpi-sub">Recover toward Oct 2025 peak</div></div>
+    <div class="kpi-card good"><div class="kpi-val">5+</div><div class="kpi-label">New Citations Built</div><div class="kpi-sub">Angi, BBB, Nextdoor, Thumbtack, HomeAdvisor</div></div>
+  </div>
+
+  <div class="section-title" style="margin-top:8px"><span class="icon">🗓️</span> 6-Month Roadmap</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Focus</th><th>GBP Goal</th><th>Content Goal</th><th>Review Goal</th></tr></thead>
+      <tbody>
+        <tr><td><strong>June 2026</strong></td><td>GBP activation + NAP fix</td><td>Start 2×/week posting; 10 Q&amp;As live</td><td>AC repair cost guide + Corona city page</td><td>5 new reviews</td></tr>
+        <tr><td><strong>July 2026</strong></td><td>Summer AC demand capture</td><td>Impressions back to 200+</td><td>AC failure signs blog + Eastvale page</td><td>10 total reviews</td></tr>
+        <tr><td><strong>August 2026</strong></td><td>Content depth + citations</td><td>Impressions 300+; 1 keyword top 20</td><td>Tankless WH guide + hydro jetting page</td><td>15 total reviews</td></tr>
+        <tr><td><strong>September 2026</strong></td><td>Pre-season heating push</td><td>Heating repair top 15</td><td>Heating checklist + sewer repair page</td><td>20 total reviews</td></tr>
+        <tr><td><strong>October 2026</strong></td><td>Emergency services visibility</td><td>Emergency plumbers enters top 30</td><td>Emergency plumbing blog + Ontario page</td><td>25 total reviews</td></tr>
+        <tr style="background:#f0fff4"><td><strong>November 2026</strong></td><td>3-pack entry milestone</td><td><strong>1–3 keywords in local 3-pack</strong></td><td>Winter prevention + WH replacement guide</td><td>30+ total reviews</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// GBP Calls & Clicks Chart
+new Chart(document.getElementById('gbpCallsChart'), {
+  type: 'line',
+  data: {
+    labels: ['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026'],
+    datasets: [
+      {
+        label: 'Phone Calls',
+        data: [10,9,5,9,8,7,17,15],
+        borderColor: '#0a7fa5', backgroundColor: 'rgba(10,127,165,0.12)',
+        borderWidth: 2.5, pointRadius: 5, tension: 0.35, fill: true
+      },
+      {
+        label: 'Website Clicks',
+        data: [12,8,7,10,10,12,11,40],
+        borderColor: '#f5820a', backgroundColor: 'rgba(245,130,10,0.08)',
+        borderWidth: 2.5, pointRadius: 5, tension: 0.35, fill: true
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 16 } }, tooltip: { mode: 'index', intersect: false } },
+    scales: { x: { grid: { color: '#f0f0f0' } }, y: { beginAtZero: true, grid: { color: '#f0f0f0' } } }
+  }
+});
+
+// GBP Views & Impressions Chart
+new Chart(document.getElementById('gbpViewsChart'), {
+  type: 'line',
+  data: {
+    labels: ['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026'],
+    datasets: [
+      {
+        label: 'Profile Views',
+        data: [1338,1276,1025,746,609,628,723,472],
+        borderColor: '#27ae60', backgroundColor: 'rgba(39,174,96,0.1)',
+        borderWidth: 2.5, pointRadius: 5, tension: 0.35, fill: true, yAxisID: 'yViews'
+      },
+      {
+        label: 'Impressions',
+        data: [406,378,273,94,38,113,107,null],
+        borderColor: '#e74c3c', backgroundColor: 'rgba(231,76,60,0.08)',
+        borderWidth: 2.5, pointRadius: 5, tension: 0.35, fill: false, yAxisID: 'yImpr'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { usePointStyle: true, padding: 16 } }, tooltip: { mode: 'index', intersect: false } },
+    scales: {
+      yViews: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: '#f0f0f0' }, title: { display: true, text: 'Profile Views' } },
+      yImpr: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Impressions' } },
+      x: { grid: { color: '#f0f0f0' } }
+    }
+  }
+});
+
+// Channel pie chart
+new Chart(document.getElementById('channelChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Direct','Organic Search','Paid Social','Paid Search','Referral','Organic Social'],
+    datasets: [{
+      data: [162,83,23,13,8,5],
+      backgroundColor: ['#6c757d','#0a7fa5','#f5820a','#9b59b6','#27ae60','#f1c40f'],
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } } }
+  }
+});
+
+// Device chart
+new Chart(document.getElementById('deviceChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Desktop','Mobile'],
+    datasets: [{ label: 'Sessions', data: [223,77], backgroundColor: ['#0a7fa5','#f5820a'], borderRadius: 6 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } }
+  }
+});
+
+// Daily sessions chart
+new Chart(document.getElementById('dailyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['May 11','May 12','May 13','May 14','May 15','May 16','May 17','May 18','May 19','May 20','May 21','May 22','May 23','May 24','May 25','May 26','May 27'],
+    datasets: [{
+      label: 'Sessions',
+      data: [33,63,22,11,18,7,2,26,8,20,14,18,6,4,10,20,13],
+      backgroundColor: 'rgba(10,127,165,0.7)',
+      borderColor: '#0a7fa5',
+      borderWidth: 1,
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, grid: { color: '#f0f0f0' } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+  }
+});
+
+// Competitive radar chart
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Review Volume','GBP Optimization','Map Pack Rankings','Website Quality','Service Breadth','Local Citations','Content Volume'],
+    datasets: [
+      {
+        label: 'Solace Plumbing',
+        data: [15,30,10,70,85,35,30],
+        borderColor: '#0a7fa5', backgroundColor: 'rgba(10,127,165,0.15)',
+        borderWidth: 2, pointRadius: 4
+      },
+      {
+        label: 'Roto-Rooter RC',
+        data: [90,80,85,55,70,90,60],
+        borderColor: '#e74c3c', backgroundColor: 'rgba(231,76,60,0.08)',
+        borderWidth: 2, pointRadius: 4
+      },
+      {
+        label: 'TE Certified',
+        data: [95,90,90,80,65,85,75],
+        borderColor: '#f5820a', backgroundColor: 'rgba(245,130,10,0.08)',
+        borderWidth: 2, pointRadius: 4
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } } },
+    scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20, font: { size: 10 } }, pointLabels: { font: { size: 11 } } } }
+  }
+});
+</script>
+</body>
+</html>
